@@ -90,11 +90,27 @@ export const getStylesSet = async (ITSMPainterSettings: ITSMPainterSettings) => 
             background-color: var(--color-surface-table-selected-state);
         }
 
+        .select_wrapper, .rich-text-editor {
+            background-color: white;
+        }
+
         * {
             scrollbar-color: var(--color-text) var(--color-surface);
         }
         `
         : ''}
+
+        a {
+            transition: color 0.1s ease-in-out;
+        }
+
+        body.webkit .btn:not(.btn_toolbar):focus, body.blink .btn:not(.btn_toolbar):focus, body.edge-html .btn:not(.btn_toolbar):focus {
+            outline: none;
+        }
+
+        .btn_segmented .btn.btn_toggle:active:not(.disabled) {
+            box-shadow: 0px 0px 6px 1px var(--color-surface-primary);
+        }
         
         .cell-target {
             color: var(--color-text-green);
@@ -331,8 +347,34 @@ export const getStylesSet = async (ITSMPainterSettings: ITSMPainterSettings) => 
             border-radius: 3px;
             border: 1px solid var(--color-border-surface);
             padding: 3px;
-            color: var(--color-on-surface);
             cursor: default;
+        }
+
+        .itsm-painter-setting-container {
+            border: 1px solid var(--color-border-surface);
+            border-radius: 5px;
+            padding: 10px;
+            position: relative;
+        }
+
+        .itsm-painter-setting-container-label {
+            position: absolute;
+            top: -5px;
+            left: 10px;
+            padding: 0 5px;
+            background-color: var(--color-surface);
+            height: 10px;
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .itsm-painter-addons-container {
+            display: flex;
+            flex-direction: column;
+            row-gap: 10px;
+            overflow: auto;
+            padding: 10px 0;
         }
         
         .grid-row:hover {

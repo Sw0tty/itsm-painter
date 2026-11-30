@@ -5,7 +5,7 @@ import { ITSMPainterConsts } from "../app-resource/app-consts";
 export class StorageManager {
 
     public getStorageTemplate = (): ITSMPainterSettings => {
-        return { teams: [], addons: { keepRemind: false, remindEach: 10, darkMode: false }, spaces: [] };
+        return { teams: [], addons: { keepRemind: false, remindEach: 10, darkMode: false, reloadPageId: undefined, reloadPageEach: 10 }, spaces: [] };
     }
 
     public checkAndCreateNotExistSettings = async () => {
@@ -97,9 +97,26 @@ export class StorageManager {
         this.saveITSMPainterSettings(itsmPainterSettings);
     }
 
+    public switchReloadPage = async (reloadPageId) => {
+        const itsmPainterSettings = await this.getITSMPainterSettings();
+        if ((document.getElementById('itsm-painter-reload-state') as HTMLInputElement).checked) {
+            itsmPainterSettings.addons.reloadPageId = reloadPageId;
+        } else {
+            itsmPainterSettings.addons.reloadPageId = undefined;
+        }
+        
+        this.saveITSMPainterSettings(itsmPainterSettings);
+    }
+
     public saveRemindTime = async () => {
         const itsmPainterSettings = await this.getITSMPainterSettings();
         itsmPainterSettings.addons.remindEach = Number((document.getElementById('itsm-painter-update-reminder-state') as HTMLInputElement).value);
+        this.saveITSMPainterSettings(itsmPainterSettings);
+    }
+
+    public saveReloadPageTime = async () => {
+        const itsmPainterSettings = await this.getITSMPainterSettings();
+        itsmPainterSettings.addons.reloadPageEach = Number((document.getElementById('itsm-painter-reload-reminder-state') as HTMLInputElement).value);
         this.saveITSMPainterSettings(itsmPainterSettings);
     }
 

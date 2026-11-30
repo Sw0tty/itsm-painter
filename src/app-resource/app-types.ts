@@ -15,6 +15,8 @@ export type Addons = {
     keepRemind: boolean;
     remindEach: number;
     darkMode: boolean;
+    reloadPageId: number;
+    reloadPageEach: number;
 }
 
 export type ITSMPainterStateStorage = {

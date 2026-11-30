@@ -11,6 +11,7 @@ const ITSMPainterObserverState = {
     isFullFormatTasksContainer: () => { return document.getElementById('view_list_container')?.querySelector('div') },
     tasksContainerObserver: undefined,
     updateTasksObserverIntervalId: undefined,
+    reloadPageIntervalId: undefined,
 }
 
 const addTasksContainerObserver = async () => {
@@ -23,6 +24,13 @@ const addTasksContainerObserver = async () => {
     tasksContainer.observe(ITSMPainterObserverState?.isShortFormatTasksContainer() ?? ITSMPainterObserverState?.isFullFormatTasksContainer(), { childList: true });
     ITSMPainterObserverState.tasksContainerObserver = tasksContainer;
     ITSMPainterObserverState.updateTasksObserverIntervalId = intervalId;
+}
+
+const addReloadPageTask = async () => {
+    const intervalId = window.setInterval(() => {
+        window.location.reload();
+    }, 60000 * (await storageManager.getITSMPainterSettings()).addons.reloadPageEach);
+    ITSMPainterObserverState.reloadPageIntervalId = intervalId;
 }
 
 const addIdsForFullStyle = async () => {
@@ -180,8 +188,20 @@ const addITSMPainterHandlers = async () => {
         });
     });
 
-    const remindEachInput = document.getElementById('itsm-painter-update-reminder-state');
+    document.getElementById('itsm-painter-reload-state').addEventListener('click', async () => {
+        const currentPageId = await AppScripts.getCurrentTabId();
+        storageManager.switchReloadPage(currentPageId).then(async () => {
+            if ((await storageManager.getITSMPainterSettings()).addons.reloadPageId === (currentPageId)) {
+                addReloadPageTask();
+            } else {
+                window.clearInterval(ITSMPainterObserverState.reloadPageIntervalId);
+            }
+        });
+    });
+
     const itsmPainterSettings = await storageManager.getITSMPainterSettings();
+
+    const remindEachInput = document.getElementById('itsm-painter-update-reminder-state');
     if (!itsmPainterSettings.addons?.remindEach) {
         itsmPainterSettings.addons.remindEach = 10;
         storageManager.saveITSMPainterSettings(itsmPainterSettings);
@@ -190,6 +210,17 @@ const addITSMPainterHandlers = async () => {
     remindEachInput.addEventListener('change', async (event) => {
         (event.target as HTMLInputElement).value = (event.target as HTMLInputElement).value.replace(/[^0-9]/g, '');
         storageManager.saveRemindTime();
+    });
+
+    const reloadEachInput = document.getElementById('itsm-painter-reload-page-state');
+    if (!itsmPainterSettings.addons?.reloadPageEach) {
+        itsmPainterSettings.addons.reloadPageEach = 10;
+        storageManager.saveITSMPainterSettings(itsmPainterSettings);
+    }
+    (reloadEachInput as HTMLInputElement).value = String(itsmPainterSettings.addons.reloadPageEach);
+    reloadEachInput.addEventListener('change', async (event) => {
+        (event.target as HTMLInputElement).value = (event.target as HTMLInputElement).value.replace(/[^0-9]/g, '');
+        storageManager.saveReloadPageTime();
     });
 
     document.getElementById('itsm-painter-dark-mode-state').addEventListener('click', () => {
@@ -266,19 +297,36 @@ const ITSMPainterBtnHandler = async () => {
                 </div>
                 <div class="itsm-painter-vertical-separator"></div>
                 <div class="itsm-painter-addons-container">
-                    <label for="itsm-painter-reminder-state" class="itsm-painter-checkbox">
-                        <input id="itsm-painter-reminder-state" type="checkbox" ${(await storageManager.getITSMPainterSettings()).addons.keepRemind ? 'checked' : ''} />
-                        <span>Включить напоминание</span>
-                    </label>
-                    <label for="itsm-painter-update-reminder-state" class="itsm-painter-label">
-                        <span>Обновлять каждые</span>
-                        <input id="itsm-painter-update-reminder-state" class="itsm-painter-number-input" type="number" min="1" />
-                        <span>мин.</span>
-                    </label>
-                    <label for="itsm-painter-dark-mode-state" class="itsm-painter-checkbox">
-                        <input id="itsm-painter-dark-mode-state" type="checkbox" ${(await storageManager.getITSMPainterSettings()).addons.darkMode ? 'checked' : ''} />
-                        <span>Темная тема</span>
-                    </label>
+                    <div class="itsm-painter-setting-container">
+                        <span class="itsm-painter-setting-container-label">Напоминание окончания задач</span>
+                        <label for="itsm-painter-reminder-state" class="itsm-painter-checkbox">
+                            <input id="itsm-painter-reminder-state" type="checkbox" ${(await storageManager.getITSMPainterSettings()).addons.keepRemind ? 'checked' : ''} />
+                            <span>Включить</span>
+                        </label>
+                        <label for="itsm-painter-update-reminder-state" class="itsm-painter-label">
+                            <span>Обновлять каждые</span>
+                            <input id="itsm-painter-update-reminder-state" class="itsm-painter-number-input" type="number" min="1" />
+                            <span>мин.</span>
+                        </label>
+                    </div>
+                    <div class="itsm-painter-setting-container">
+                        <span class="itsm-painter-setting-container-label">Автообновление страницы</span>
+                        <label for="itsm-painter-reload-state" class="itsm-painter-checkbox">
+                            <input id="itsm-painter-reload-state" type="checkbox" ${(await storageManager.getITSMPainterSettings()).addons.reloadPageId === (await AppScripts.getCurrentTabId()) ? 'checked' : ''} />
+                            <span>Включить</span>
+                        </label>
+                        <label for="itsm-painter-reload-page-state" class="itsm-painter-label">
+                            <span>Обновлять каждые</span>
+                            <input id="itsm-painter-reload-page-state" class="itsm-painter-number-input" type="number" min="1" />
+                            <span>мин.</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label for="itsm-painter-dark-mode-state" class="itsm-painter-checkbox">
+                            <input id="itsm-painter-dark-mode-state" type="checkbox" ${(await storageManager.getITSMPainterSettings()).addons.darkMode ? 'checked' : ''} />
+                            <span>Темная тема</span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </li>
@@ -313,6 +361,10 @@ const startExtensionJob = async () => {
         if ((await storageManager.getITSMPainterSettings()).addons.keepRemind) {
             checkDatagridElementsTarget();
             addTasksContainerObserver();
+        }
+
+        if ((await storageManager.getITSMPainterSettings()).addons.reloadPageId === (await AppScripts.getCurrentTabId())) {
+            addReloadPageTask();
         }
 
         window.addEventListener('click', (event) => {

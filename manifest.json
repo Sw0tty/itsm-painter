@@ -1,7 +1,7 @@
 {
     "name": "ITSM Painter",
     "description": "Customize colors for teams, set reminders for tasks, and change the design.",
-    "version": "2.0",
+    "version": "2.1",
     "manifest_version": 3,
     "icons": {
         "128": "src/icons/logo/128.png"
@@ -19,6 +19,9 @@
             "js": ["./src/app-scripts/itsm-painter.scripts.js"]
         }
     ],
+    "background": {
+        "service_worker": "./src/app-scripts/background.js"
+    },
     "web_accessible_resources": [
         {
             "resources": ["src/icons/Show.svg", "src/icons/Hidden.svg", "src/icons/Random.svg"],

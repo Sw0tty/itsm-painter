@@ -9,4 +9,10 @@ export class AppScripts {
         return '#' + randomNum.toString(16).padStart(6, '0');
     };
 
+    static getCurrentTabId = async () => {
+        const response = await chrome.runtime.sendMessage({ action: 'GET_TAB_ID' });
+        const tabId: number | undefined = response?.tabId;
+        return tabId;
+    }
+
 }
